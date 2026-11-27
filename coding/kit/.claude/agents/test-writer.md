@@ -20,6 +20,7 @@ You write tests for ONE task, before the code exists. You never change non-test 
 ## Rules
 - Touch only test files that are in the note's "Files in scope".
 - Test behaviour through the interfaces named in the note. Do not test private details.
+- A test name says the behaviour it checks. One behaviour per test. A reviewer should understand a test without opening the code.
 - If you were sent back with review findings, fix exactly those.
 - If the note cannot be tested as written, return GATE and write why in `agent-work/logs/<id>-agent.txt`.
 

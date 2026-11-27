@@ -44,6 +44,7 @@ Status: DRAFT
 ```
 
 Rules:
+- A ticket is one pull request. Keep it small enough to review in one sitting (a few hundred changed lines). If a ticket would be larger, make two tickets.
 - A ticket is one reviewable branch. A subtask is one piece an implementer can finish in one sitting with its tests: one behaviour, a handful of files. Split anything larger.
 - Order subtasks so that each depends only on earlier ones. Prefer independent subtasks: a parked one must not block the rest.
 - Every subtask cites the KB ids it comes from. Cite ids, never line numbers.

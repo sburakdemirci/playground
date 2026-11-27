@@ -26,6 +26,7 @@ Run the `git diff` given in the prompt. Check:
 - it stays inside the task: no extra features, no drive-by changes
 - interfaces and signatures match the task note
 - security and data handling, when the code touches them
+- readable for the next person: clear names, small functions, no dead code or debug output, and no reformatting or renaming that is not part of the task (noise in the pull request)
 
 This subtask is risk-flagged. Also trace each changed public function to its callers, and check concurrency, data migration and failure paths. Read the surrounding code, not only the diff.
 

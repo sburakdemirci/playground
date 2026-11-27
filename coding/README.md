@@ -13,12 +13,12 @@ The expensive part of an agent team is not the coding. It is the routing, the re
 | Path | What it is |
 |---|---|
 | `install.py` | Copies the kit into a project, hides it from git, reads the managed settings, writes permission rules |
-| `kit/.claude/agents/` | 9 subagents: task-planner, test-writer, implementer, implementer-deep, advisor, reviewer, reviewer-deep, librarian, Explore (override) |
+| `kit/.claude/agents/` | 10 subagents: task-planner, test-writer, implementer, implementer-deep, advisor, reviewer, reviewer-deep, librarian, pr-writer, Explore (override) |
 | `kit/.claude/skills/` | 3 skills: `/kb-fix`, `/breakdown`, `/run-book` |
 | `kit/kb-tools/` | 12 Python scripts, standard library only |
 | `kit/agent-work/` | Templates: task note, questions, KB proposals |
 | `sample/` | Invented test material: tiny repo, messy KB, two section EDD, plan and task notes |
-| `tests/run_demo.py` | End to end test of everything, 76 checks, no AI called |
+| `tests/run_demo.py` | End to end test of everything, 81 checks, no AI called |
 
 ## Where the tokens are saved
 
@@ -86,7 +86,7 @@ python3 kb-tools/kb_snapshot.py --edd path/to/edd.md
 1. Plan mode on (Shift+Tab), then `/breakdown`. Opus writes `agent-work/plan.md`: tickets, subtasks, acceptance criteria, risk flags, all citing KB ids. `flow.py check-plan` rejects a plan that cites an id that does not exist. You approve by setting `Status: APPROVED`.
 2. `/run-book`. It runs one subtask at a time:
    task-planner writes the task note → test-writer writes failing tests → reviewer checks the tests → implementer codes until green → guard checks → commit (tests, then code) → reviewer checks the diff.
-3. The run stops by itself at every pause: after the first subtask (calibration and spend report), at each ticket end (your diff review), and when only parked subtasks are left.
+3. The run stops by itself at every pause: after the first subtask (calibration and spend report), at each ticket end (your diff review, with the pull request description ready to copy), and when only parked subtasks are left.
 4. At a pause: read, then `/clear`, then `/run-book`. The run continues from `agent-work/state.json`.
 5. A question for you is in `agent-work/questions.md`. Write the answer there, then:
 
@@ -95,6 +95,21 @@ python3 kb-tools/flow.py unpark T1.2 --to impl
 ```
 
 Useful any time, zero tokens: `python3 kb-tools/flow.py status`, `python3 kb-tools/spend.py report`, `python3 kb-tools/env_check.py`.
+
+### Pull requests that are easy to read
+
+One ticket is one branch and one pull request. The kit never pushes and never opens a pull request: you do both.
+
+- **The code.** Implementers must keep the diff to what the task needs: no reformatting or renaming of code they did not have to touch, clear names, small functions, comments that say why. The reviewer checks exactly this, next to correctness. The breakdown keeps a ticket small enough to review in one sitting.
+- **The history.** Commits are in reading order: `T1.1 tests: ...`, then `T1.1: ...`, then `T1.1 fix: ...` if the review asked for one.
+- **The description.** At ticket end a script collects the facts (acceptance criteria, commits, changed files, what was left out). The `pr-writer` agent (Sonnet, low effort) turns them into a description of 30 lines at most: What, Changes, How to review, Testing, Not in this pull request. A script checks it (title line, headings, length, no table, no code block, no HTML). If it fails, a plain script-made description is used instead, so there is always one.
+- **Where you get it.** The orchestrator prints it in one code block at the ticket end pause, with the push command. The file is `agent-work/pr/<ticket>.md`. The first line is the title, the rest is the body.
+
+It is written for Bitbucket, which renders Markdown in pull request descriptions and does not accept arbitrary HTML [\[7\]](https://support.atlassian.com/bitbucket-cloud/docs/markup-comments/) [\[8\]](https://confluence.atlassian.com/bitbucketserver/markdown-syntax-guide-776639995.html). Only headings, bullets and inline code are used.
+
+```bash
+git push -u origin agent/T1-your-ticket
+```
 
 ### What happens when things go wrong
 
@@ -138,6 +153,7 @@ Starting values. Change them after the calibration pause, with the spend report 
 | reviewer | sonnet | high | 15 | `.claude/agents/reviewer.md` |
 | reviewer-deep | opus | high | 15 | `.claude/agents/reviewer-deep.md` |
 | librarian | sonnet | high | 25 | `.claude/agents/librarian.md` |
+| pr-writer | sonnet | low | 8 | `.claude/agents/pr-writer.md` |
 | Explore | sonnet | low | 12 | `.claude/agents/Explore.md` |
 
 Edit these files by hand. Claude is denied edits under `.claude/` on purpose, so an agent cannot raise its own limits. The attempt caps are constants at the top of `kb-tools/flow.py`.
@@ -194,7 +210,7 @@ Build outputs (`target/`, `build/`, `__pycache__/`) must be ignored by git in th
 
 ## Test results (design section 10)
 
-Run it: `python3 tests/run_demo.py`. Last run 2026-11-27, Python 3.15.2, git 2.50.1, macOS: **76 of 76 checks passed**.
+Run it: `python3 tests/run_demo.py`. Last run 2026-11-27, Python 3.15.2, git 2.50.1, macOS: **81 of 81 checks passed**.
 
 | # | Item | Result | Evidence |
 |---|---|---|---|
@@ -202,7 +218,7 @@ Run it: `python3 tests/run_demo.py`. Last run 2026-11-27, Python 3.15.2, git 2.5
 | 2 | KB fix pass end to end | ✅ 13/13 | 7 files, 18 sections inventoried. Nothing applied while DRAFT. 16 of 16 moved sections verbatim. Source KB byte for byte unchanged. Contradiction in `questions.md` |
 | 3 | Project snapshot | ✅ 5/5 | Project notes plus `shared/`. EDD split into 3 files, joined parts equal the source byte for byte. Sealed |
 | 4 | Each guard catching a violation | ✅ 10/10 | Test lock, scope, KB lock, red tests, tests that do not fail first, test-writer touching source |
-| 5 | Dry run of the run book | ⚠️ 33/33, with stub agents | 3 subtasks, 2 tickets. Every cap, escalation, pause, park, stash, branch and commit ran for real. The agents were stub functions |
+| 5 | Dry run of the run book | ⚠️ 38/38, with stub agents | 3 subtasks, 2 tickets. Every cap, escalation, pause, park, stash, branch, commit and pull request description ran for real. The agents were stub functions |
 | 6 | Spend report | ✅ 4/4 | Per agent and per model from transcripts, a streamed message counted once, fallback to the run log |
 
 ## Not verified
@@ -226,3 +242,5 @@ Databases (the `kb/.index.json` file already has nodes and edges, ready for Post
 4. [Model configuration](https://code.claude.com/docs/en/model-config), Claude Code Docs, accessed 2026-11-27
 5. [Extend Claude with skills](https://code.claude.com/docs/en/skills), Claude Code Docs, accessed 2026-11-27
 6. [Configure the sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing), Claude Code Docs, accessed 2026-11-27
+7. [Markup comments](https://support.atlassian.com/bitbucket-cloud/docs/markup-comments/), Atlassian Support (Bitbucket Cloud), accessed 2026-11-27
+8. [Markdown syntax guide](https://confluence.atlassian.com/bitbucketserver/markdown-syntax-guide-776639995.html), Atlassian Documentation (Bitbucket Data Center 10.5), accessed 2026-11-27

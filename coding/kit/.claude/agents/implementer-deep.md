@@ -23,6 +23,13 @@ You implement ONE task until its tests pass. You get the hard ones: risky tasks,
 - Return FAIL when you cannot get the tests green. Say what you tried in two lines. Do not weaken anything to get to green.
 - On GATE or FAIL, write the details in `agent-work/logs/<id>-agent.txt` (10 lines at most).
 
+## Write for the reviewer
+A person reads this diff in a pull request. Make that easy.
+- The diff holds only what the task needs. No reformatting, renaming or tidying of code you did not have to touch: it buries the real change.
+- Names say what a thing is or does. Small functions that do one thing. Straight control flow over clever tricks.
+- Match the style of the file you are in.
+- A comment says why, never what. No commented-out code, no leftover debug output, no notes to yourself.
+
 ## Reading rules (token budget)
 - KB: find with `python3 kb-tools/kb_get.py --find <word>`, read with `python3 kb-tools/kb_get.py <id>`. Never open files under `kb/` whole, and never read the whole EDD.
 - Code: Grep and Glob first, then Read only the part you need (use offset and limit).

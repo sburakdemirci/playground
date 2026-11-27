@@ -171,6 +171,15 @@ def stub(step):
     global REVIEWER_MISBEHAVES
     task, agent, label = step["task"], step["agent"], step["label"]
     logs = f"agent-work/logs/{task}"
+    if agent == "pr-writer":
+        if task == "T2":  # a description that breaks the rules: a table
+            wr("agent-work/pr/T2.md", "TITLE: T2 Receipt\n\n## What\nx\n\n## Changes\n| a | b |\n|---|---|\n| 1 | 2 |\n")
+        else:
+            wr("agent-work/pr/T1.md", "TITLE: T1 Discount codes on the cart\n\n## What\nThe cart accepts one percent "
+               "discount code and subtracts it from the total.\n\n## Changes\n- `shop/cart.py`: `apply_code`, and the "
+               "discount in `total_cents`\n\n## How to review\n- Start with `tests/test_cart.py`\n\n## Testing\n"
+               "- Rounding, replacing a code, and the 1 to 90 range\n")
+        return "DONE", 3000
     if agent == "task-planner":
         shutil.copy(SAMPLE / f"task-{task}.md", PROJ / f"agent-work/tasks/{task}.md")
         return "DONE", 9000
@@ -305,13 +314,14 @@ def main():
     fm_ok, want = True, {"task-planner": ("opus", "high"), "test-writer": ("sonnet", "high"),
                          "implementer": ("sonnet", "medium"), "implementer-deep": ("sonnet", "high"),
                          "advisor": ("opus", "high"), "reviewer": ("sonnet", "high"),
-                         "reviewer-deep": ("opus", "high"), "librarian": ("sonnet", "high"), "Explore": ("sonnet", "low")}
+                         "reviewer-deep": ("opus", "high"), "librarian": ("sonnet", "high"),
+                         "pr-writer": ("sonnet", "low"), "Explore": ("sonnet", "low")}
     known = {"name", "description", "tools", "model", "effort", "maxTurns", "omitClaudeMd"}
     for name, (model, effort) in want.items():
         fm = dict(l.split(": ", 1) for l in rd(f".claude/agents/{name}.md").split("---")[1].strip().splitlines())
         fm_ok &= (fm["name"] == name and fm["model"] == model and fm["effort"] == effort and fm["maxTurns"].isdigit()
                   and "Agent" not in fm["tools"] and set(fm) <= known)
-    check(fm_ok, "9 agents: model and effort as designed, maxTurns set, no Haiku, none can spawn agents")
+    check(fm_ok, "10 agents: model and effort as designed, maxTurns set, no Haiku, none can spawn agents")
 
     # ------------------------------------------------------------ 2
     section("2. KB fix pass (inventory, plan, approve, verbatim apply, index)")
@@ -466,6 +476,15 @@ def main():
           "the parked subtask's unfinished tests are stashed, not deleted: the branch stays green for the next subtask", green)
     check(stop["kind"] == "PAUSE" and "ticket-end T1" in stop["rest"] and "T1.2 (parked)" in stop["raw"],
           "pause at ticket end for Burak's diff review, naming what is not done", stop["raw"])
+    facts, desc = rd("agent-work/pr/T1.facts.md"), rd("agent-work/pr/T1.md")
+    check(trace[-1][:2] == ("T1", "pr-writer") and "accepts: the discount is rounded down to a whole cent" in facts
+          and "Free shipping threshold (NOT in this pull request)" in facts and "T1.1: Percent discount code" in facts,
+          "ticket end: a script collects the pull request facts (criteria, commits, files, what is left out)", facts)
+    check(desc.startswith("TITLE: T1 Discount codes on the cart") and "subtracts it from the total" in desc,
+          "the pr-writer's description passed the checks and is kept", desc)
+    check("pull request description: agent-work/pr/T1.md" in stop["raw"]
+          and "git push -u origin agent/T1-discount-codes-and-shipping" in stop["raw"],
+          "the pause names the description file and gives Burak the push command; the kit never pushes", stop["raw"])
     status = rd("agent-work/status.md")
     check("| T1.1 | Percent discount code on the cart | standard, tdd | done | 2/2 |" in status and "| parked |" in status,
           "status.md is current (T1.1 done, T1.2 parked)", status)
@@ -488,6 +507,11 @@ def main():
     check(stop["kind"] == "PAUSE" and "ticket-end T2" in stop["rest"] and json.loads(rd("agent-work/state.json"))["subs"]["T2.1"]["phase"] == "done",
           "the review is repeated without the reviewer's edit and T2.1 is done; pause at the end of T2", stop["raw"])
     check("agent-kit:T2.1" in git("stash", "list"), "the unwanted edit is still in the stash: the kit deleted nothing")
+    desc2 = rd("agent-work/pr/T2.md")
+    check("was not used (it uses a code block, a table or HTML)" in trace[-1][4] and "|---|" not in desc2
+          and "## Changes\n- Discount amount on the cart" in desc2 and len(desc2.splitlines()) <= 30
+          and "No new tests for: Discount amount on the cart" in desc2 and "written and reviewed before" not in desc2,
+          "a description that breaks the rules is rejected; the plain one is used, and it claims no tests that were not written", trace[-1][4] + "\n" + desc2)
     rc, out = py("flow.py", "ack", "ticket", "T2")
     check(parse_step(out)["kind"] == "BLOCKED" and "T1.2 (parked)" in out, "only the parked subtask is left: the run waits for Burak's answer", out)
 
@@ -505,11 +529,15 @@ def main():
     seq3 = [(t[1], t[2], t[3]) for t in trace[n:]]
     check(seq3 == [("implementer", "attempt 1/2", "DONE"), ("advisor", "call 1/2", "APPROVE"),
                    ("reviewer-deep", "round 1/2", "CHANGES"), ("implementer", "fix after review", "DONE"),
-                   ("reviewer-deep", "round 2/2", "CHANGES"), ("advisor", "call 2/2", "APPROVE")],
+                   ("reviewer-deep", "round 2/2", "CHANGES"), ("advisor", "call 2/2", "APPROVE"),
+                   ("pr-writer", "pull request description", "DONE")],
           "scope GATE goes to the advisor; the risk-flagged subtask gets reviewer-deep; 2 review rounds, then the advisor", "\n".join(map(str, trace[n:])))
     check("scope-gate" in trace[n][4] and "advisor approved the wider scope" in trace[n + 1][4],
           "the out-of-scope file was committed only after the advisor approved it", trace[n][4] + " | " + trace[n + 1][4])
     check(stop["kind"] == "PAUSE" and "ticket-end T1" in stop["rest"], "T1 pauses again for Burak's review of the new work", stop["raw"])
+    facts = rd("agent-work/pr/T1.facts.md")
+    check("Free shipping threshold (done) (risk-flagged" in facts and "shop/shipping.py" in facts,
+          "the pull request facts were rebuilt after T1.2 came back and finished", facts)
     rc, out = py("flow.py", "ack", "ticket", "T1")
     check(parse_step(out)["kind"] == "FINISHED", "every subtask done and every ticket reviewed: FINISHED", out)
     log = git("log", "--reverse", "--format=%s", "main..HEAD").splitlines()

@@ -15,7 +15,7 @@ from pathlib import Path
 import kblib as K
 
 AGENTS = ("task-planner", "test-writer", "implementer", "implementer-deep", "advisor", "reviewer",
-          "reviewer-deep", "librarian", "Explore")
+          "reviewer-deep", "librarian", "pr-writer", "Explore")
 SKILLS = ("breakdown", "run-book", "kb-fix")
 
 

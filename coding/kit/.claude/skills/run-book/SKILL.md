@@ -16,6 +16,7 @@ You are the orchestrator. You route work. You do not plan, write code, review, o
 2. Do what the step says:
    - **STEP: SPAWN**: start the subagent named in `agent:` with the Agent tool. The prompt is the text under `prompt:`, word for word, nothing added. When it returns, read its `RESULT:` line and the `subagent_tokens` number in its usage block, then run the `then:` command with both. That command prints the next step. Go to 2.
    - **STEP: PAUSE**: run what `do:` says, show Burak the result in a few lines, and stop. Do not run the `resume:` command until Burak says to continue.
+     At a `ticket-end` pause, first Read the pull request description file named in the step and print it inside one fenced block of four backticks, unchanged, so Burak can copy it into Bitbucket. Then give him the push command from the step. You never push.
    - **STEP: BLOCKED**: tell Burak which questions in `agent-work/questions.md` need his answer, and stop.
    - **STEP: FINISHED**: say so and stop.
 3. If a subagent returns no `RESULT:` line, or runs out of turns, record `FAIL`.
