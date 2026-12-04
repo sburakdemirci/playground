@@ -7,7 +7,7 @@ Four files for running work tickets with Claude Code on Sonnet.
 | `.claude/skills/ticket-plan/SKILL.md` | `/ticket-plan TICKET-NO`: reads one ticket, writes a plan to `agents/`, waits for approval |
 | `.claude/skills/ticket-dev/SKILL.md` | `/ticket-dev TICKET-NO`: writes code and tests, gives you test commands to run, calls the reviewer, commits locally, writes the PR description |
 | `.claude/skills/ticket-fix/SKILL.md` | `/ticket-fix TICKET-NO`: fixes pasted PR review comments, commits locally, drafts a reply per comment |
-| `.claude/agents/reviewer.md` | Reviews the branch diff with a fresh context and flags test changes that alter behavior |
+| `.claude/agents/reviewer.md` | Runs the built-in `/code-review` once, then checks the diff against the plan and flags test changes that alter behavior. Reports only, never fixes |
 
 ## Install
 

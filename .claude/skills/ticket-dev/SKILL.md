@@ -24,7 +24,7 @@ Read `tasks/$ticket-*.md` before anything else. Continue from its Status and Nex
 2. Write the code and tests.
 3. You cannot run tests here. Give Burak the exact commands in one bash code block, set Status to `waiting for test results`, and stop.
 4. Fix failures. Repeat step 3 until green.
-5. Call the `reviewer` agent. Status: `in review`. Fix real issues. Ask Burak about anything unclear.
+5. Call the `reviewer` agent once. Status: `in review`. Fix real issues yourself. Do not call it again unless your fixes change more than about 20 lines. Ask Burak about anything unclear.
 6. Commit locally with a short message. Never push.
 7. Only when the code is done (tests green, review clean), write the PR description to `pr/$ticket.md` (format below) and show it. Status: `done`.
 
