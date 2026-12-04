@@ -1,6 +1,6 @@
 ---
 name: ticket-dev
-description: Implement an approved sub-ticket plan, then review and write the PR description. Run with /ticket-dev followed by the ticket id.
+description: Implement an approved sub-ticket plan, then review and commit. Run with /ticket-dev followed by the ticket id.
 argument-hint: [ticket-id]
 disable-model-invocation: true
 model: sonnet
@@ -24,15 +24,7 @@ Read `tasks/$ARGUMENTS-*.md` before anything else. Continue from its Status and 
 3. You cannot run tests here. Give Burak the exact commands in one bash code block, set Status to `waiting for test results`, and stop.
 4. Fix failures. Repeat step 3 until green.
 5. Call the `reviewer` agent. Status: `in review`. Fix real issues. Ask Burak about anything unclear.
-6. Commit locally with a short message. Never push.
-7. Only when the code is done (tests green, review clean), write the PR description to `pr/$ARGUMENTS.md` (format below) and show it. Status: `done`.
-
-## PR description
-Plain English for readers whose first language is not English. Short sentences. No idioms or slang. Explain any term a newcomer might not know.
-- **What changed**: 2-4 bullets.
-- **Why**: one or two sentences.
-- **Tests changed**: copy from the task file, or "none".
-- **How to check it**: numbered steps a reviewer can follow.
+6. Commit locally with a short message. Never push. Status: `done`.
 
 ## Asking Burak
 - Problem: one sentence.
