@@ -1,15 +1,16 @@
 ---
 name: ticket-dev
-description: Implement an approved sub-ticket plan, then review and commit. Run with /ticket-dev followed by the ticket id.
-argument-hint: [ticket-id]
+description: Implement an approved ticket plan, review, commit and write the PR description. Run with /ticket-dev followed by the ticket number.
+argument-hint: [ticket-number]
+arguments: [ticket]
 disable-model-invocation: true
 model: sonnet
 ---
 
-Implement the approved plan in `agents/$ARGUMENTS.md`.
+Implement the approved plan in `agents/$ticket.md`.
 
 ## Resume first
-Read `tasks/$ARGUMENTS-*.md` before anything else. Continue from its Status and Next line. Do not redo steps listed under Done. Update the file after every step below, so another session can pick up from it.
+Read `tasks/$ticket-*.md` before anything else. Continue from its Status and Next line. Do not redo steps listed under Done. Update the file after every step below, so another session can pick up from it.
 
 ## Rules
 - Follow the plan. Do not touch code outside it. If the plan is wrong, stop and ask Burak.
@@ -19,12 +20,20 @@ Read `tasks/$ARGUMENTS-*.md` before anything else. Continue from its Status and 
 - List every existing test you changed, with one line on why, in the task file under Tests changed.
 
 ## Steps
-1. Work on branch `ticket/$ARGUMENTS`. Create it if it does not exist. Status: `coding`.
+1. Work on branch `ticket/$ticket`. Create it if it does not exist. Status: `coding`.
 2. Write the code and tests.
 3. You cannot run tests here. Give Burak the exact commands in one bash code block, set Status to `waiting for test results`, and stop.
 4. Fix failures. Repeat step 3 until green.
 5. Call the `reviewer` agent. Status: `in review`. Fix real issues. Ask Burak about anything unclear.
-6. Commit locally with a short message. Never push. Status: `done`.
+6. Commit locally with a short message. Never push.
+7. Only when the code is done (tests green, review clean), write the PR description to `pr/$ticket.md` (format below) and show it. Status: `done`.
+
+## PR description
+Plain English for readers whose first language is not English. Short sentences. No idioms or slang.
+- **What**: 1-2 sentences on what this ticket does.
+- **Changes**: one short bullet per change.
+- **How to review**: where to start reading and what to look at closely.
+- **Testing**: what tests were added or changed, and how to run them.
 
 ## Asking Burak
 - Problem: one sentence.

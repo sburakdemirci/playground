@@ -3,6 +3,7 @@ name: reviewer
 description: Reviews the current ticket branch diff with a fresh view. Called by ticket-dev before commit.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: high
 maxTurns: 15
 ---
 
