@@ -10,12 +10,18 @@ Three files for running work tickets with Claude Code on Sonnet.
 
 ## Install
 
-Copy `.claude/` into the project root. It uses two folders in the project: `agents/` for plans and `pr/` for PR descriptions. No logs or other folders. Add both to the project's `.gitignore`.
+Copy `.claude/` into the project root. It uses three folders in the project:
+
+- `tasks/`: one progress file per Jira ticket, named `TICKET-NO-ticket-title.md`. This is the durable state: a new session reads it and continues.
+- `agents/`: the plan for each ticket.
+- `pr/`: the PR description, written only when the code is done.
+
+No logs or other folders. Add `agents/` and `pr/` to the project's `.gitignore`.
 
 ## Flow
 
 1. `/ticket-plan ID` and approve the plan.
-2. `/ticket-dev ID`. Run the test commands it gives you and paste the results.
+2. `/ticket-dev ID`. In a new session, the same command resumes from `tasks/`. Run the test commands it gives you and paste the results.
 3. Read the PR description in `pr/ID.md`. Push yourself.
 
 The older, heavier agent-kit is in git history (commit 51fa1b2).

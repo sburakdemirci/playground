@@ -8,17 +8,35 @@ model: sonnet
 
 Plan sub-ticket $ARGUMENTS. Do not write or change code.
 
-1. Read the sub-ticket. Read only the EDD sections and code it touches. No full-repo scans.
-2. Write the plan to `agents/<ticket-id>.md`:
+1. Look for `tasks/<ticket-id>-*.md`. If it exists, read it first and continue from its Next line. If not, create `tasks/<ticket-id>-<short-title-in-kebab-case>.md` in the format below.
+2. Read the sub-ticket. Read only the EDD sections and code it touches. No full-repo scans.
+3. Write the plan to `agents/<ticket-id>.md`:
    - **Goal**: one line.
    - **Out of scope**: what this ticket will not touch.
    - **Steps**: numbered. Each step names the files it changes and the tests it adds or adapts.
    - **Behavior changes**: any existing behavior that changes. Write "none" if none.
    - **Open questions**: only real ones.
-3. If the sub-ticket is too big for one session, split it into parts in the same file and say so.
-4. Show a 5-line summary and stop. Wait for Burak's approval or changes.
+4. If the sub-ticket is too big for one session, split it into parts in the same file and say so.
+5. Update the task file. Show a 5-line summary and stop. Wait for Burak's approval or changes. When he approves, set Status to `plan approved`.
 
-When you need Burak, ask like this:
+## Task file format
+```
+# <ticket-id>: <ticket title>
+Status: planning | plan approved | coding | waiting for test results | in review | done
+Plan: agents/<ticket-id>.md
+Branch: ticket/<ticket-id>
+## Done
+- <date>: <one line>
+## Next
+- <the one next action>
+## Waiting on Burak
+- <question, or "nothing">
+## Tests changed
+- <test>: <why>, or "none"
+```
+Keep it short. It is the state another session resumes from.
+
+## Asking Burak
 - Problem: one sentence.
 - Why I am stuck: one sentence.
 - Options: a) recommended, b), c). One line each.
