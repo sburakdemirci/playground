@@ -7,10 +7,12 @@ disable-model-invocation: true
 model: sonnet
 ---
 
-Implement the approved plan in `agents/$ticket.md`.
+Implement the approved plan in `${CLAUDE_PROJECT_DIR}/.claude-work/agents/$ticket.md`.
+
+All work files live in `${CLAUDE_PROJECT_DIR}/.claude-work/`. Create its `tasks/`, `agents/` and `pr/` folders if they are missing.
 
 ## Resume first
-Read `tasks/$ticket-*.md` before anything else. Continue from its Status and Next line. Do not redo steps listed under Done. Update the file after every step below, so another session can pick up from it.
+Read `${CLAUDE_PROJECT_DIR}/.claude-work/tasks/$ticket-*.md` before anything else. Continue from its Status and Next line. Do not redo steps listed under Done. Update the file after every step below, so another session can pick up from it.
 
 ## Rules
 - Follow the plan. Do not touch code outside it. If the plan is wrong, stop and ask Burak.
@@ -26,7 +28,7 @@ Read `tasks/$ticket-*.md` before anything else. Continue from its Status and Nex
 4. Fix failures. Repeat step 3 until green.
 5. Call the `reviewer` agent once. Status: `in review`. Fix real issues yourself. Do not call it again unless your fixes change more than about 20 lines. Ask Burak about anything unclear.
 6. Commit locally with a short message. Never push.
-7. Only when the code is done (tests green, review clean), write the PR description to `pr/$ticket.md` (format below) and show it. Status: `done`.
+7. Only when the code is done (tests green, review clean), write the PR description to `${CLAUDE_PROJECT_DIR}/.claude-work/pr/$ticket.md` (format below) and show it. Status: `done`.
 
 ## PR description
 Plain English for readers whose first language is not English. Short sentences. No idioms or slang.

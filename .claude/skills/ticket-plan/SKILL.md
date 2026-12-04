@@ -9,9 +9,11 @@ model: sonnet
 
 Plan ticket $ticket. Do not write or change code.
 
-1. Look for `tasks/$ticket-*.md`. If it exists, read it first and continue from its Next line. If not, create `tasks/$ticket-<short-title-in-kebab-case>.md` in the format below.
+All work files live in `${CLAUDE_PROJECT_DIR}/.claude-work/`. Create its `tasks/`, `agents/` and `pr/` folders if they are missing.
+
+1. Look for `${CLAUDE_PROJECT_DIR}/.claude-work/tasks/$ticket-*.md`. If it exists, read it first and continue from its Next line. If not, create `${CLAUDE_PROJECT_DIR}/.claude-work/tasks/$ticket-<short-title-in-kebab-case>.md` in the format below.
 2. Read the ticket text Burak gave in this chat. If there is none, ask for it once. Read only the EDD sections and code it touches. No full-repo scans.
-3. Write the plan to `agents/$ticket.md`:
+3. Write the plan to `${CLAUDE_PROJECT_DIR}/.claude-work/agents/$ticket.md`:
    - **Goal**: one line.
    - **Out of scope**: what this ticket will not touch.
    - **Steps**: numbered. Each step names the files it changes and the tests it adds or adapts.
@@ -24,7 +26,7 @@ Plan ticket $ticket. Do not write or change code.
 ```
 # $ticket: <ticket title>
 Status: planning | plan approved | coding | waiting for test results | in review | done
-Plan: agents/$ticket.md
+Plan: .claude-work/agents/$ticket.md
 Branch: ticket/$ticket
 ## Done
 - <date>: <one line>

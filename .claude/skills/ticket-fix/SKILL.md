@@ -9,7 +9,9 @@ model: sonnet
 
 Fix the PR review comments for ticket $ticket.
 
-1. Read `tasks/$ticket-*.md` first. Read the PR comments Burak pasted in this chat. If there are none, ask for them once.
+All work files live in `${CLAUDE_PROJECT_DIR}/.claude-work/`. Create its `tasks/`, `agents/` and `pr/` folders if they are missing.
+
+1. Read `${CLAUDE_PROJECT_DIR}/.claude-work/tasks/$ticket-*.md` first. Read the PR comments Burak pasted in this chat. If there are none, ask for them once.
 2. Work on branch `ticket/$ticket`. Fix each comment. Touch only the code the comment is about.
 3. Test rules from `/ticket-dev` apply: adapt existing tests only mechanically, never change what a test checks. If a comment asks for a behavior change, ask Burak first.
 4. You cannot run tests here. Give Burak the exact commands in one bash code block and stop. Fix failures until green.
